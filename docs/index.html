@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adivina el número</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 60px auto; text-align: center; }
+    input { font-size: 1.2rem; width: 100px; padding: 6px; }
+    button { font-size: 1rem; padding: 8px 14px; margin: 4px; cursor: pointer; }
+    #msg { font-size: 1.2rem; margin-top: 20px; min-height: 2em; }
+  </style>
+</head>
+<body>
+  <h1>Adivina el número</h1>
+  <p>Estoy pensando en un número del 1 al 100.</p>
+  <input id="num" type="number" min="1" max="100">
+  <button id="probar">Probar</button>
+  <button id="nuevo">Nuevo juego</button>
+  <p id="msg">Cargando...</p>
+
+  <script>
+    var Module = { onRuntimeInitialized: iniciar };
+
+    function iniciar() {
+      const probar = Module.cwrap('probar', 'number', ['number']);
+      const nuevoJuego = Module.cwrap('nuevo_juego', null, []);
+      const getIntentos = Module.cwrap('get_intentos', 'number', []);
+      const msg = document.getElementById('msg');
+      const input = document.getElementById('num');
+
+      msg.textContent = '¡Listo! Escribe un número.';
+
+      function intentar() {
+        const n = parseInt(input.value);
+        if (isNaN(n)) { msg.textContent = 'Escribe un número válido.'; return; }
+        const r = probar(n);
+        if (r < 0) msg.textContent = n + ': más alto ⬆️';
+        else if (r > 0) msg.textContent = n + ': más bajo ⬇️';
+        else msg.textContent = '🎉 ¡Correcto en ' + getIntentos() + ' intentos!';
+        input.select();
+      }
+
+      document.getElementById('probar').onclick = intentar;
+      input.onkeydown = (e) => { if (e.key === 'Enter') intentar(); };
+      document.getElementById('nuevo').onclick = () => {
+        nuevoJuego();
+        input.value = '';
+        msg.textContent = 'Nuevo juego. ¡Adivina!';
+      };
+    }
+  </script>
+  <script src="index.js"></script>
+</body>
+</html>
